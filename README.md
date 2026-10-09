@@ -5,12 +5,18 @@ a Next.js (App Router) blog. Pull model: your site fetches published posts
 server-side from the NotFair content API with a private key — nothing is ever
 pushed to your infrastructure.
 
+Source and issues: [nowork-studio/notfair-nextjs-blog](https://github.com/nowork-studio/notfair-nextjs-blog).
+
+This library has moved out of the NotFair AI-agent plugin repository. Its package
+name, public exports, environment variables, and content API remain compatible.
+Version 0.4.1 is distributed as a compiled GitHub release package.
+
 ## Setup
 
 1. Install the package and the server-side HTML sanitizer:
 
 ```bash
-npm install notfair-nextjs-blog sanitize-html
+npm install https://github.com/nowork-studio/notfair-nextjs-blog/releases/download/v0.4.1/notfair-nextjs-blog-0.4.1.tgz sanitize-html
 npm install --save-dev @types/sanitize-html
 ```
 
@@ -281,3 +287,26 @@ reachable at the configured `/blog/{slug}` URL for link verification.
   `{ source, post }`, or `null`
 - `NotFairPostHero` from `notfair-nextjs-blog/react` → optional image-first
   article cover and title; existing renderers remain compatible
+
+
+## Development and releases
+
+Use Node.js 24. Run `npm ci`, then `npm test`; the tests build the library, check
+its server and React exports, and compile a Next.js App Router fixture.
+
+Tag a tested release as `v<package.json version>`. The release workflow repeats
+the tests, runs `npm pack`, and uploads the compiled package to GitHub Releases.
+Consumers install that archive using the existing `notfair-nextjs-blog` imports.
+The package lockfile pins the archive integrity in consuming applications.
+
+The npm registry's existing 0.4.0 release remains available for earlier users.
+Publishing a newer npm version requires npm publisher authentication, which is
+separate from GitHub release publishing.
+
+## Migration history
+
+The source history was extracted from the public
+[NotFair plugin repository](https://github.com/nowork-studio/notfair-plugin),
+subdirectory `notfair-nextjs-blog`, through plugin commit
+`cb41fc1be51fd73273cbc5ed636915bc01935896`. Runtime source files were retained
+without behavior changes. The original MIT license notice is preserved.

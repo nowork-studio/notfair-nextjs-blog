@@ -1,0 +1,54 @@
+name: Test and release blog library
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm pack --json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: blog-package
+          path: notfair-nextjs-blog-*.tgz
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: test
+    runs-on: macos-14
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify release tag
+        env:
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: node -e 'if (process.env.RELEASE_TAG !== `v${require("./package.json").version}`) process.exit(1)'
+      - uses: actions/download-artifact@v4
+        with:
+          name: blog-package
+      - name: Publish GitHub package archive
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
+            echo "Release already published; retaining its immutable package asset."
+            exit 0
+          fi
+          gh release create "$RELEASE_TAG" notfair-nextjs-blog-*.tgz --verify-tag --title "$RELEASE_TAG" --generate-notes

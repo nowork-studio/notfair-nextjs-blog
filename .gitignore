@@ -1,3 +1,5 @@
 dist/
 node_modules/
 *.tgz
+test/next-app/.next/
+test/next-app/next-env.d.ts

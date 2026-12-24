@@ -84,13 +84,25 @@ export async function getSeoPosts(
   return body?.posts ?? [];
 }
 
-/** Fetch one published post with its full HTML body. Returns null if the
- *  slug doesn't exist or isn't published. */
+/** Next.js passes a page its non-English `params.slug` still percent-encoded,
+ *  while `getSeoPosts()` returns readable slugs. Accept both: encoding the
+ *  first kind again would ask the API for an address that does not exist. */
+function readableSlug(slug: string): string {
+  try {
+    return decodeURIComponent(slug);
+  } catch {
+    return slug; // A literal percent sign, not an encoded slug.
+  }
+}
+
+/** Fetch one published post with its full HTML body. Pass `params.slug` as
+ *  Next.js provides it. Returns null if the slug doesn't exist or isn't
+ *  published. */
 export async function getSeoPost(
   slug: string,
   opts: SeoFetchOptions = {},
 ): Promise<SeoPost | null> {
-  const res = await contentFetch(`?slug=${encodeURIComponent(slug)}`, opts.revalidate ?? 3600);
+  const res = await contentFetch(`?slug=${encodeURIComponent(readableSlug(slug))}`, opts.revalidate ?? 3600);
   if (!res.ok) return null;
   const body = (await res.json().catch(() => null)) as { post?: SeoPost } | null;
   return body?.post ?? null;

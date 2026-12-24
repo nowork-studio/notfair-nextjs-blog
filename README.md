@@ -216,6 +216,10 @@ for the host design system. Existing data-client imports and page templates are
 unchanged when upgrading; adopt the component when you want the canonical
 header.
 
+Pass `params.slug` to `getSeoPost` exactly as Next.js provides it. Next.js leaves
+non-English addresses percent-encoded there, and the client handles that. Do not
+call `encodeURIComponent` on it yourself.
+
 Responses revalidate hourly by default (`{ revalidate }` option to change).
 
 ## Existing `/blog`
@@ -247,6 +251,8 @@ import { notFound } from "next/navigation";
 import { getBlogPostWithSeoFallback } from "notfair-nextjs-blog";
 import { NotFairPostHero } from "notfair-nextjs-blog/react";
 
+// `getExistingPost` receives `slug` unchanged. Decode it there if your own posts
+// have non-English addresses.
 const result = await getBlogPostWithSeoFallback(slug, getExistingPost);
 if (!result) notFound();
 
@@ -281,7 +287,8 @@ reachable at the configured `/blog/{slug}` URL for link verification.
 ## API
 
 - `getSeoPosts({ revalidate? })` → summaries including `image_url`, tags, and timestamps
-- `getSeoPost(slug, { revalidate? })` → adds `content_html`, or `null`
+- `getSeoPost(slug, { revalidate? })` → adds `content_html`, or `null`; takes
+  `params.slug` or a slug from `getSeoPosts()`
 - `mergeBlogPosts(existing, seo)` → discriminated list; existing slugs win
 - `getBlogPostWithSeoFallback(slug, getExistingPost, { revalidate? })` →
   `{ source, post }`, or `null`
